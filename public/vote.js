@@ -2,7 +2,7 @@
 
 function statusLine(vote) {
   if (!vote) return 'Voting opens when the first kids are born.'
-  if (vote.paused) return 'Voting is paused for a moment.'
+  if (vote.paused) return 'Voting has closed: Hacksgiving is over. The tallies stay as the crowd left them; open any kid to try it.'
   if (vote.restingUntil && Date.parse(vote.restingUntil) > Date.now()) return 'The greenhouse is resting. Voting reopens within the hour.'
   if (vote.status === 'breeding') return vote.autopilot ? `Nobody voted, so the agent picked: ${vote.autopilot.reason} New kids are being born.` : 'The crowd picked. New kids are being born; voting reopens when they arrive.'
   const ranked = vote.options.map((o) => ({ ...o, n: vote.counts[o.key] ?? 0 })).sort((a, b) => b.n - a.n)

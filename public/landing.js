@@ -32,7 +32,8 @@ const TREE_OUTLINE = `
 function clockHtml(tree, nextGen, nextFamilyAt, esc) {
   const v = tree?.vote
   let main = ''
-  if (v?.status === 'breeding') main = `<span class="lp2-clock-dot is-busy"></span><span>New kids are being born right now</span>`
+  if (v?.paused) main = `<span>Voting closed when Hacksgiving ended. The family stays as the crowd raised it.</span>`
+  else if (v?.status === 'breeding') main = `<span class="lp2-clock-dot is-busy"></span><span>New kids are being born right now</span>`
   else if (v?.status === 'open' && v.total && v.closesAt) main = `<span class="lp2-clock-dot"></span><span>Generation ${nextGen} breeds in <b data-countdown="${esc(v.closesAt)}">…</b></span>`
   else if (v?.status === 'open') main = `<span class="lp2-clock-dot"></span><span>No votes yet: the first vote starts a 15-minute clock${v.autopilotAt ? `, or the agent picks in <b data-countdown="${esc(v.autopilotAt)}">…</b>` : ''}</span>`
   const seed = nextFamilyAt ? `<span class="lp2-clock-next">Next new family in <b data-countdown="${esc(nextFamilyAt)}">…</b></span>` : ''
@@ -48,9 +49,9 @@ function heroHtml({ tree, esc, telegram, nextGen, nextFamilyAt, families = [] })
       <div class="ln-text lp2-hero-text">
         <h1 id="lp2-title">Apps you raise, not prompt.</h1>
         <p class="lp2-lede">You say what you want in one sentence. Three AI coding agents on a Fly.io Sprite each build a different working app. Pick the one you like and it breeds three more; cross two and it mixes them.</p>
-        <p class="lp2-lede lp2-lede-2">This page is one real family, as it happened${families.length > 1 ? `, and one of <a href="/families" data-link>${families.length} families</a> on this Sprite` : ''}. ${Gen} is up for a vote right now, and anyone can vote.</p>
+        <p class="lp2-lede lp2-lede-2">This page is one real family, as it happened${families.length > 1 ? `, and one of <a href="/families" data-link>${families.length} families</a> on this Sprite` : ''}. ${tree?.vote?.paused ? 'Hacksgiving is over, so voting has closed; walk the tree and try every app.' : `${Gen} is up for a vote right now, and anyone can vote.`}</p>
         <div class="lp-ctas">
-          <a class="btn btn-orange" href="#vote">Vote on ${gen}</a>
+          <a class="btn btn-orange" href="#vote">${tree?.vote?.paused ? 'See the last vote' : `Vote on ${gen}`}</a>
           ${tg ? `<a class="btn btn-ghost" href="${esc(tg)}" target="_blank" rel="noopener"><span class="lp2-long">Watch it on Telegram</span><span class="lp2-short">Telegram</span></a>` : ''}
         </div>
         ${clockHtml(tree, nextGen, nextFamilyAt, esc)}
@@ -62,12 +63,26 @@ function heroHtml({ tree, esc, telegram, nextGen, nextFamilyAt, families = [] })
 
 function voteSectionHtml({ tree, esc, telegram, nextGen }) {
   const tg = telegramUrl(telegram)
+  if (tree.vote?.paused) return closedVoteHtml({ tree, esc, tg, nextGen })
   return `
     <section class="ln-row lp2-vote" id="vote" aria-labelledby="vote-title">
       <div class="ln-text">
         <h2 id="vote-title">Pick who breeds generation ${nextGen}</h2>
         <p>Open the kids, then vote for one, or for crossing the top two. No account. You get one vote in every family each round, and you can switch until the clock runs out. The first vote starts a 15-minute clock; when it runs out, the leader breeds and three new apps are born a few minutes later.</p>
         ${tg ? `<p>Or do it all inside Telegram: open Family Three as a Telegram app to browse every family, try the apps and vote with your Telegram account, or tap the buttons in the channel, where every new generation is posted.</p><div class="lp-ctas"><a class="btn btn-ghost" href="https://t.me/FamilyThreeCrowdBot/app" target="_blank" rel="noopener">Open in Telegram</a><a class="btn btn-ghost" href="${esc(tg)}" target="_blank" rel="noopener">Open the channel</a></div>` : ''}
+      </div>
+      <div id="crowd-vote" class="lp2-vote-panel" data-family="${esc(tree.id)}"></div>
+    </section>`
+}
+
+// After Hacksgiving: the last round stays on the page, read-only.
+function closedVoteHtml({ tree, esc, tg, nextGen }) {
+  return `
+    <section class="ln-row lp2-vote" id="vote" aria-labelledby="vote-title">
+      <div class="ln-text">
+        <h2 id="vote-title">The last vote, for generation ${nextGen}</h2>
+        <p>While Hacksgiving ran, anyone could vote here with no account: one vote in every family each round, switchable until a 15-minute clock ran out, and then the leader bred three new apps. Voting has closed now. These are the kids and tallies as the crowd left them; open any kid to try it.</p>
+        ${tg ? `<p>The Telegram channel keeps every generation that was posted.</p><div class="lp-ctas"><a class="btn btn-ghost" href="${esc(tg)}" target="_blank" rel="noopener">Open the channel</a></div>` : ''}
       </div>
       <div id="crowd-vote" class="lp2-vote-panel" data-family="${esc(tree.id)}"></div>
     </section>`

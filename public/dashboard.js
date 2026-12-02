@@ -9,6 +9,7 @@ const FILTERS = [
 
 function statusHtml(f, esc) {
   if (f.building) return `<span class="dc-pill is-busy"><span class="dc-dot"></span>${f.building} kid${f.building === 1 ? '' : 's'} being born</span>`
+  if (f.crowd && f.vote?.paused) return '<span class="dc-pill is-adopted">Voting closed</span>'
   if (f.crowd && f.vote?.status === 'open') {
     const clock = f.vote.total && f.vote.closesAt ? ` · breeds in <b data-countdown="${esc(f.vote.closesAt)}">…</b>` : ''
     return `<span class="dc-pill is-vote">Vote open · ${f.vote.total} vote${f.vote.total === 1 ? '' : 's'}${clock}</span>`
@@ -43,7 +44,7 @@ function cardHtml(f, esc) {
 
 // Open votes with votes first, then families being born, then the rest by last activity.
 function ordered(families) {
-  const rank = (f) => (f.crowd && f.vote?.status === 'open' && f.vote.total ? 0 : f.building ? 1 : 2)
+  const rank = (f) => (f.crowd && f.vote?.status === 'open' && !f.vote.paused && f.vote.total ? 0 : f.building ? 1 : 2)
   return [...families].sort((a, b) => rank(a) - rank(b) || String(b.updatedAt).localeCompare(String(a.updatedAt)))
 }
 

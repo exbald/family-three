@@ -184,7 +184,7 @@ export async function castVote({ fid, option, voterKey, ipHash }) {
   if (!tree?.crowd || tree.archived) throw new VoteError(404, 'Only the crowd family takes votes.')
   const vote = tree.vote
   if (!vote) throw new VoteError(409, 'Voting opens when the first kids are born.')
-  if (vote.paused) throw new VoteError(409, 'Voting is paused for a moment.')
+  if (vote.paused) throw new VoteError(409, 'Voting has closed: Hacksgiving is over.')
   if (vote.restingUntil && Date.parse(vote.restingUntil) > Date.now()) throw new VoteError(409, 'The greenhouse is resting. Voting reopens soon.')
   if (vote.status !== 'open') throw new VoteError(409, 'Voting reopens when the kids are born.')
   if (!vote.options.some((o) => o.key === option)) throw new VoteError(400, 'That is not one of the options.')

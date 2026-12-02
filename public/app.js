@@ -224,7 +224,9 @@ async function renderFamilyList() {
 }
 
 function familyRow(f) {
-  const status = f.crowd && f.vote?.status === 'open'
+  const status = f.crowd && f.vote?.paused
+    ? '<span class="pill">Crowd · voting closed</span>'
+    : f.crowd && f.vote?.status === 'open'
     ? `<span class="pill pill-x">Crowd · ${f.vote.total} vote${f.vote.total === 1 ? '' : 's'}</span>`
     : f.building
     ? `<span class="pill pill-busy">${f.building} growing</span>`

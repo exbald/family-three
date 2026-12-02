@@ -6,8 +6,8 @@ Say what you want. Three working apps come back, each on its own link. Pick the 
 
 ![A family raised over three generations: three first takes, three kids bred from the dashboard, and a cross of two of them](docs/family-tree.png)
 
-- **See it live:** https://ft-family-b6ykp.sprites.app
-- **Vote on the crowd's family** (no account): https://ft-family-b6ykp.sprites.app, or tap a button in [t.me/familythreecrowd](https://t.me/familythreecrowd)
+- **See it live:** https://ft-family-b6ykp.sprites.app. Hacksgiving is over, so it now runs as a read-only showcase: every family, tree and app is there to open and try, but voting is closed and no new families or kids are being built.
+- **The crowd's channel:** [t.me/familythreecrowd](https://t.me/familythreecrowd) keeps every generation that was posted
 - **An adopted app and its family line:** [family-three-afterglow](https://github.com/exbald/family-three-afterglow) (a cross, so its history has a merge commit) and [family-three-streakline](https://github.com/exbald/family-three-streakline)
 
 Built in a week for Fly.io's Hacksgiving 2026. The first commit here is from November 24.
@@ -30,6 +30,8 @@ The Sprite saves a checkpoint after every generation and every adoption. Restore
 ## The crowd's family
 
 ![The crowd's family: a Thanksgiving planner raised by votes](docs/crowd-family.png)
+
+Since 2 December 2026 voting is closed (every crowd round is paused, `seedEveryMinutes` is 0 and the Telegram bot is off). What follows is how it ran during the hackathon; to run it again, resume the rounds, set `seedEveryMinutes` back to 120 and `telegramLive` to true.
 
 Some families have no owner at the wheel (a growing set, from Thanksgiving dinner to a kids'-table game, with a new one every two hours). Anyone can vote for the kid that breeds next, in every one of them: one vote per family each round, per browser on the website (no account) and per account on Telegram (the channel buttons or the Mini App), and you can switch your vote until the round's clock runs out. The first vote starts a 15-minute clock; when it runs out, the leader breeds. If nobody votes for two hours, the agent picks using the crowd's taste so far and says why, at most twice in a row; then it waits for a real vote.
 
