@@ -278,6 +278,7 @@ async function autopilotPick(tree) {
   const fallback = () => {
     const singles = vote.options.filter((o) => o.kind === 'breed')
     const pick = singles[Math.floor(Math.random() * singles.length)]
+    if (!pick) throw new Error('no kid to pick from')
     return { winner: pick, reason: `${pick.label} ${pick.name}, at random (the agent couldn't decide).` }
   }
   if (config.builder === 'stub') return fallback()
@@ -303,7 +304,10 @@ setInterval(async () => {
     for (const fam of await listFamilies()) {
       if (!fam.crowd || closing.has(fam.id)) continue
       closing.add(fam.id)
-      await checkRound(fam.id).finally(() => closing.delete(fam.id))
+      // One broken family must not stop the clock for the others.
+      await checkRound(fam.id)
+        .catch((err) => console.error(`round clock check failed for ${fam.id}:`, err.message))
+        .finally(() => closing.delete(fam.id))
     }
   } catch (err) {
     console.error('round clock check failed:', err.message)
@@ -319,6 +323,8 @@ async function checkRound(fid) {
   const vote = tree?.vote
   if (!vote || vote.status !== 'open' || vote.paused) return
   if (vote.restingUntil && Date.parse(vote.restingUntil) > Date.now()) return
+  // A round with no kid to breed (every kid of the first litter failed) waits for a rescue or retry.
+  if (!vote.options.some((o) => o.kind === 'breed')) return
   if (!vote.total && vote.autopilotAt && Date.parse(vote.autopilotAt) <= Date.now()) {
     const { winner, reason } = await autopilotPick(tree)
     await closeAndBreed(fid, winner, { autopilot: { reason } })
